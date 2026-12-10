@@ -340,7 +340,8 @@ class MoneyPulseClient:
                 continue
 
             try:
-                data = response.json() if response.text else {}
+                # Corps vide = pas de JSON : un succès vide est refusé plus bas.
+                data = response.json() if response.text else None
             except ValueError:
                 data = None
 

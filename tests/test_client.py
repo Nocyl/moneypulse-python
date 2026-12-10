@@ -67,6 +67,12 @@ class ClientTests(unittest.TestCase):
                 moneypulse.Client(SK, base_url=url)
             self.assertEqual(e.exception.code, "invalid_base_url")
 
+    def test_succes_vide_refuse(self):
+        c = make([FakeResponse(200, "")])
+        with self.assertRaises(MoneyPulseError) as e:
+            c.payouts.retrieve("po_1")
+        self.assertEqual(e.exception.code, "invalid_response")
+
     def test_identifiant_point_refuse(self):
         c = make([])
         for bad in (".", "..", ""):
