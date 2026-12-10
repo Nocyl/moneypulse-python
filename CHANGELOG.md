@@ -12,7 +12,8 @@ La 2.1.0 n'a jamais été publiée : son contenu (facturation récurrente `billi
 ### Sécurité
 - Clé publique (`mp_…_pk_…`) refusée à la construction du client (`AuthenticationError`, code `secret_key_required`).
 - `base_url` en HTTPS obligatoire (http seulement pour localhost) ; redirections jamais suivies (la clé ne part pas vers un autre hôte) ; vérification TLS toujours active.
-- Identifiants encodés dans les adresses (`../` ne peut plus sortir de la route visée).
+- Identifiants encodés dans les adresses (`../` ne peut plus sortir de la route visée) ; `.`, `..` et identifiant vide refusés (`ValidationError`).
+- `base_url` contenant `\`, `@`, un espace ou un caractère de contrôle refusée (`invalid_base_url`) : `http://attacker.example\@localhost` passait le contrôle « localhost » alors que Requests envoyait la clé à `attacker.example`.
 - Le client ne montre jamais la clé (`repr`, messages d'erreur réseau).
 
 ### Corrigé

@@ -50,7 +50,7 @@ payout = client.payouts.create(
     recipient={"phone": "+2250700000000", "firstName": "Jean", "lastName": "Kouassi"},
     method_code="orange_ci",
 )
-client.payouts.retrieve(payout_id)   # statut
+client.payouts.retrieve(payout["payoutId"])   # statut
 ```
 
 ## Remboursements

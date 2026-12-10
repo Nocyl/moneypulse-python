@@ -58,6 +58,22 @@ class ClientTests(unittest.TestCase):
             moneypulse.Client(SK, base_url="http://api.example.com")
         moneypulse.Client(SK, base_url="http://localhost:3000")
 
+    def test_base_url_piegee_refusee(self):
+        # Une barre oblique inverse ou un « @ » font envoyer la clé ailleurs.
+        for url in (r"http://attacker.example\@localhost", r"https://api.money-pulse.org\@evil.example",
+                    "https://user@evil.example", "http://localhost:3000@evil.example",
+                    "https:///chemin", "https://api.money-pulse.org /x", "https://api.money-pulse.org\n"):
+            with self.assertRaises(MoneyPulseError, msg=url) as e:
+                moneypulse.Client(SK, base_url=url)
+            self.assertEqual(e.exception.code, "invalid_base_url")
+
+    def test_identifiant_point_refuse(self):
+        c = make([])
+        for bad in (".", "..", ""):
+            with self.assertRaises(moneypulse.ValidationError, msg=repr(bad)):
+                c.customers.retrieve(bad)
+        self.assertEqual(c._session.calls, [])
+
     def test_entetes_et_pas_de_redirection(self):
         c = make([FakeResponse(200, {"success": True, "data": {"status": "pending"}})])
         c.payments.retrieve("tx_1")
