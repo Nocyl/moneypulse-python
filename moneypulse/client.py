@@ -29,8 +29,32 @@ _LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
 
 
 def _seg(value: str) -> str:
-    """Encode un identifiant placé dans une adresse (aucun « / » ni « .. » ne passe)."""
-    return quote(str(value), safe="")
+    """Encode un identifiant placé dans une adresse (aucun « / » ni « .. » ne passe).
+
+    « . » et « .. » sont refusés : même encodés, Requests les retire de l'adresse
+    et l'appel viserait une autre route."""
+    text = str(value)
+    if text in ("", ".", ".."):
+        raise ValidationError("Invalid identifier", "validation_error", 0)
+    return quote(text, safe="")
+
+
+def _check_base_url(base_url: str) -> str:
+    """Refuse toute adresse qui pourrait envoyer la clé secrète ailleurs que prévu.
+
+    Requests et urlparse ne lisent pas tous deux une barre oblique inverse ou un
+    « @ » de la même façon : on refuse donc ces caractères, les espaces et les
+    caractères de contrôle, puis on exige https (http seulement pour localhost)."""
+    if not isinstance(base_url, str) or any(c in base_url for c in "\\@") or any(
+        c.isspace() or ord(c) < 32 or ord(c) == 127 for c in base_url
+    ):
+        raise MoneyPulseError("base_url is not a valid API address", "invalid_base_url", 0)
+    parsed = urlparse(base_url)
+    if parsed.username is not None or parsed.password is not None or not parsed.hostname:
+        raise MoneyPulseError("base_url is not a valid API address", "invalid_base_url", 0)
+    if not (parsed.scheme == "https" or (parsed.scheme == "http" and parsed.hostname in _LOCAL_HOSTS)):
+        raise MoneyPulseError("base_url must use https (http only for localhost)", "invalid_base_url", 0)
+    return base_url.rstrip("/")
 
 
 def _to_camel_case(snake_str: str) -> str:
@@ -263,11 +287,8 @@ class MoneyPulseClient:
                 "The public key is only for the hosted checkout page.",
                 "secret_key_required", 0,
             )
-        parsed = urlparse(base_url)
-        if not (parsed.scheme == "https" or (parsed.scheme == "http" and parsed.hostname in _LOCAL_HOSTS)):
-            raise MoneyPulseError("base_url must use https (http only for localhost)", "invalid_base_url", 0)
+        self._base_url = _check_base_url(base_url)
         self._api_key = api_key
-        self._base_url = base_url.rstrip("/")
         self._timeout = timeout
         self._max_retries = max(0, int(max_retries))
         self._retry_delay = max(0.0, float(retry_delay))
@@ -319,7 +340,8 @@ class MoneyPulseClient:
                 continue
 
             try:
-                data = response.json() if response.text else {}
+                # Corps vide = pas de JSON : un succès vide est refusé plus bas.
+                data = response.json() if response.text else None
             except ValueError:
                 data = None
 

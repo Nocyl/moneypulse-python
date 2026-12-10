@@ -2,6 +2,17 @@
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions : [SemVer](https://semver.org/lang/fr/).
 
+## 2.2.1 — 2026-12-10
+
+Corrections après relecture de la 2.2.0 (non publiée seule : publiez directement la 2.2.1). Aucune méthode retirée.
+
+### Sécurité
+- `base_url` contenant `\`, `@`, un espace ou un caractère de contrôle refusée (`invalid_base_url`) : `http://attacker.example\@localhost` passait le contrôle « localhost » alors que Requests envoyait la clé à `attacker.example`.
+
+### Corrigé
+- Identifiant `.`, `..` ou vide refusé (`ValidationError`) : Requests retirait ces segments et l'appel visait une autre route.
+- Un succès au corps vide lève `invalid_response` au lieu de renvoyer `{}`.
+
 ## 2.2.0 — 2026-12-10
 
 La 2.1.0 n'a jamais été publiée : son contenu (facturation récurrente `billing`) est inclus ici.
