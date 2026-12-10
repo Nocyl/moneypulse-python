@@ -1,30 +1,41 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "moneypulse"
-version = "2.1.0"
+dynamic = ["version"]
 description = "Official Money-Pulse Python SDK — Accept payments and process payouts across Africa."
 readme = "README.md"
-requires-python = ">=3.7"
-license = { text = "MIT" }
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "NOCYL-PULSE", email = "dev@money-pulse.org" }]
 keywords = ["money-pulse", "payments", "africa", "mobile-money", "sdk"]
 classifiers = [
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3 :: Only",
-  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
   "Operating System :: OS Independent",
   "Topic :: Office/Business :: Financial",
   "Intended Audience :: Developers",
 ]
-dependencies = ["requests>=2.25.0"]
+# 2.32.4 : corrige les fuites d'identifiants connues de requests (Proxy-Authorization,
+# verify=False persistant, .netrc) ; requests 3 n'est pas encore validé avec ce SDK.
+dependencies = ["requests>=2.32.4,<3"]
 
 [project.urls]
 Homepage = "https://money-pulse.org"
 Repository = "https://github.com/Nocyl/moneypulse-python"
 Issues = "https://github.com/Nocyl/moneypulse-python/issues"
+Changelog = "https://github.com/Nocyl/moneypulse-python/blob/main/CHANGELOG.md"
+
+[tool.setuptools.dynamic]
+version = { attr = "moneypulse._version.__version__" }
 
 [tool.setuptools.packages.find]
 include = ["moneypulse*"]
