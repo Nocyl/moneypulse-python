@@ -46,7 +46,7 @@ def make(replies, **kw):
 
 class ClientTests(unittest.TestCase):
     def test_version_coherente(self):
-        self.assertEqual(moneypulse.__version__, "2.2.0")
+        self.assertEqual(moneypulse.__version__, "2.2.1")
 
     def test_cle_publique_refusee(self):
         with self.assertRaises(MoneyPulseError) as e:
